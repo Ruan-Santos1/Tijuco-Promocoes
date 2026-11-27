@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, Image, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Image, Platform, Text, TouchableOpacity, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { supabase } from './supabase';
 import { C, s } from './theme';
@@ -13,6 +13,20 @@ import {
 type Props = { userId: string; shop: Loja; mine: Promo[]; reload: () => Promise<void>; onShare: (p: Promo) => void };
 type Draft = { titulo: string; descricao: string; preco: string; preco_original: string; categoria: string; validade: string };
 type Photo = { uri: string; base64?: string | null };
+
+/** Versão web: redimensiona a foto (máx. 1200 px) e devolve o JPEG em base64. */
+async function compressOnWeb(uri: string): Promise<string> {
+  const g = globalThis as any;
+  const img = new g.Image();
+  img.src = uri;
+  await img.decode();
+  const scale = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight));
+  const canvas = g.document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+  canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+  return String(canvas.toDataURL('image/jpeg', 0.75)).split(',')[1] ?? '';
+}
 
 const emptyDraft = (): Draft => ({ titulo: '', descricao: '', preco: '', preco_original: '', categoria: 'Mercado', validade: '' });
 const QUICK = [{ label: 'Hoje', d: 0 }, { label: '3 dias', d: 3 }, { label: '7 dias', d: 7 }, { label: '15 dias', d: 15 }, { label: '30 dias', d: 30 }];
@@ -39,17 +53,24 @@ export default function StoreScreen({ userId, shop, mine, reload, onShare }: Pro
     if (!r.canceled && r.assets[0]) setPhoto({ uri: r.assets[0].uri, base64: r.assets[0].base64 });
   };
 
-  const choosePhoto = () => Alert.alert('Foto da oferta', 'De onde vem a foto?', [
-    { text: 'Câmera', onPress: () => pick(true) }, { text: 'Galeria', onPress: () => pick(false) }, { text: 'Cancelar', style: 'cancel' },
-  ]);
+  // No navegador (versão web), o Alert com botões não aparece: abre direto o seletor de
+  // arquivos, que no celular já oferece câmera ou galeria.
+  const choosePhoto = () => {
+    if (Platform.OS === 'web') return void pick(false);
+    Alert.alert('Foto da oferta', 'De onde vem a foto?', [
+      { text: 'Câmera', onPress: () => pick(true) }, { text: 'Galeria', onPress: () => pick(false) }, { text: 'Cancelar', style: 'cancel' },
+    ]);
+  };
 
   const uploadPhoto = async (ph: Photo): Promise<string> => {
-    if (!ph.base64) throw new Error('Não foi possível ler a foto.');
+    // No navegador a foto chega no tamanho original: reduz antes de enviar.
+    const base64 = Platform.OS === 'web' ? await compressOnWeb(ph.uri) : ph.base64;
+    if (!base64) throw new Error('Não foi possível ler a foto.');
     const path = `${userId}/${Date.now()}.jpg`;
-    const { error } = await supabase.storage.from('promocoes').upload(path, base64ToBytes(ph.base64), { contentType: 'image/jpeg' });
+    const { error } = await supabase.storage.from('promocoes').upload(path, base64ToBytes(base64), { contentType: 'image/jpeg' });
     if (!error) return supabase.storage.from('promocoes').getPublicUrl(path).data.publicUrl;
-    if (ph.base64.length > 400000) throw new Error('A foto é grande demais. Escolha outra.');
-    return `data:image/jpeg;base64,${ph.base64}`; // reserva caso o bucket ainda não exista
+    if (base64.length > 400000) throw new Error('A foto é grande demais. Escolha outra.');
+    return `data:image/jpeg;base64,${base64}`; // reserva caso o bucket ainda não exista
   };
 
   /* ---------- oferta ---------- */

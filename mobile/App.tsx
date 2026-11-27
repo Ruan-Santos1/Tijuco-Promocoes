@@ -26,6 +26,25 @@ const NAV: Record<Tab, [IconName, IconName, string]> = {
 };
 const LOGO = require('./assets/logo.png');
 
+// Na versão web, o Alert do React Native não mostra nada. Usa os avisos do navegador:
+// um botão vira alert(); um botão de ação + "Cancelar" vira confirm().
+if (Platform.OS === 'web') {
+  const w = globalThis as any;
+  Alert.alert = (title, message, buttons) => {
+    const text = [title, message].filter(Boolean).join('\n\n');
+    const cancel = buttons?.find((b) => b.style === 'cancel');
+    const actions = (buttons ?? []).filter((b) => b !== cancel);
+    if (actions.length === 0 || (actions.length === 1 && !cancel)) {
+      w.alert(text);
+      actions[0]?.onPress?.();
+    } else if (w.confirm(text)) {
+      actions[0]?.onPress?.();
+    } else {
+      cancel?.onPress?.();
+    }
+  };
+}
+
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [tab, setTab] = useState<Tab>('Inicio');
