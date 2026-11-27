@@ -43,3 +43,6 @@ yarn-error.*
 # Windows
 Thumbs.db
 desktop.ini
+
+# Netlify (vínculo local do site)
+.netlify/

@@ -82,6 +82,8 @@ git clone https://github.com/Ruan-Santos1/Tijuco-Promocoes.git
 
 ### Site
 
+O site está publicado em **https://tijuco-promocoes.netlify.app** (Netlify). Para publicar uma nova versão: `npx netlify-cli deploy --dir web --no-build --prod --site tijuco-promocoes`.
+
 Abra a pasta do projeto no VS Code e inicie o `web/index.html` com a extensão **Live Server**. A pasta `web/` já está configurada como raiz do Live Server.
 
 ### Aplicativo
@@ -113,7 +115,6 @@ A conexão com o Supabase fica em `web/supabase.js` e `mobile/src/supabase.ts`. 
 - [ ] Publicar a pasta `docs/` no GitHub Pages e informar os endereços em `mobile/src/privacy.ts`.
 - [ ] Testar cadastro, login, publicação e exclusão de conta nos dois aplicativos.
 - [ ] Configurar um SMTP próprio no Supabase para os e-mails de confirmação.
-- [ ] Hospedar o site (Vercel ou Netlify, pasta `web/`).
 - [ ] Preparar a versão de testes para Android.
 - [ ] Publicar o site em produção.
 
