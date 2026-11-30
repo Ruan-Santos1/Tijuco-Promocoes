@@ -10,7 +10,11 @@ import {
   money, parseMoney, statusOf, todayIso, cleanInstagram,
 } from './utils';
 
-type Props = { userId: string; shop: Loja; mine: Promo[]; reload: () => Promise<void>; onShare: (p: Promo) => void };
+type Props = {
+  userId: string; shop: Loja; mine: Promo[]; reload: () => Promise<void>; onShare: (p: Promo) => void;
+  /** Chamado ao tocar em "Editar": leva a tela até o formulário, que fica no topo. */
+  onEditStart?: () => void;
+};
 type Draft = { titulo: string; descricao: string; preco: string; preco_original: string; categoria: string; validade: string };
 type Photo = { uri: string; base64?: string | null };
 
@@ -31,7 +35,7 @@ async function compressOnWeb(uri: string): Promise<string> {
 const emptyDraft = (): Draft => ({ titulo: '', descricao: '', preco: '', preco_original: '', categoria: 'Mercado', validade: '' });
 const QUICK = [{ label: 'Hoje', d: 0 }, { label: '3 dias', d: 3 }, { label: '7 dias', d: 7 }, { label: '15 dias', d: 15 }, { label: '30 dias', d: 30 }];
 
-export default function StoreScreen({ userId, shop, mine, reload, onShare }: Props) {
+export default function StoreScreen({ userId, shop, mine, reload, onShare, onEditStart }: Props) {
   const [draft, setDraft] = useState<Draft>(emptyDraft());
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [currentUrl, setCurrentUrl] = useState<string | null>(null);
@@ -82,6 +86,7 @@ export default function StoreScreen({ userId, shop, mine, reload, onShare }: Pro
       titulo: p.titulo, descricao: p.descricao ?? '', preco: fmtMoneyNum(Number(p.preco)),
       preco_original: p.preco_original ? fmtMoneyNum(Number(p.preco_original)) : '', categoria: p.categoria ?? 'Mercado', validade: p.validade ? isoToBr(p.validade) : '',
     });
+    onEditStart?.();
   };
 
   const price = parseMoney(draft.preco);
@@ -157,6 +162,11 @@ export default function StoreScreen({ userId, shop, mine, reload, onShare }: Pro
 
       <View style={s.panel}>
         <Text style={s.panelTitle}>{editingId ? 'Editar oferta' : 'Nova oferta'}</Text>
+        {!!editingId && (
+          <View style={s.notice}>
+            <Text style={[s.panelText, { marginHorizontal: 0, color: '#5A3A00' }]}>Editando "{draft.titulo}". Altere os campos e toque em "Salvar alterações".</Text>
+          </View>
+        )}
         <Text style={s.panelText}>Veja a prévia do cartão enquanto preenche.</Text>
 
         <Field label="Título" value={draft.titulo} onChange={setD('titulo')} placeholder="Ex.: Café 500 g" maxLength={60} />

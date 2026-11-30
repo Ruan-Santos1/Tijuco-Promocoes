@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator, Alert, Image, KeyboardAvoidingView, Linking, Platform, RefreshControl, SafeAreaView, ScrollView, Share,
   StatusBar, Text, TouchableOpacity, View,
@@ -64,6 +64,7 @@ export default function App() {
   const [reporting, setReporting] = useState<Promo | null>(null);
   const [newPass, setNewPass] = useState(false);
   const [linkedId, setLinkedId] = useState<string | null>(null);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   /* ---------- sessão ---------- */
   useEffect(() => {
@@ -212,7 +213,7 @@ export default function App() {
     <SafeAreaView style={s.container}>
       <StatusBar barStyle="dark-content" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.scroll}
+        <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" contentContainerStyle={s.scroll}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={C.navy} colors={[C.navy]} />}>
           <View style={s.header}>
             <View style={s.brand}>
@@ -304,7 +305,8 @@ export default function App() {
           )}
 
           {tab === 'Loja' && session && shop && role === 'lojista' && (
-            <StoreScreen key={shop.id} userId={session.user.id} shop={shop} mine={mine} reload={reloadAll} onShare={share} />
+            <StoreScreen key={shop.id} userId={session.user.id} shop={shop} mine={mine} reload={reloadAll} onShare={share}
+              onEditStart={() => scrollRef.current?.scrollTo({ y: 0, animated: true })} />
           )}
 
           <Text style={s.footer}>Feito para valorizar o comércio de Ituiutaba{'\n'}
