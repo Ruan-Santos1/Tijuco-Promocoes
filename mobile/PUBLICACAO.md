@@ -10,8 +10,8 @@ Os comandos abaixo são executados dentro da pasta `mobile/`.
 
 ## 2. Textos legais
 1. Edite `mobile/src/privacy.ts`: e-mail de contato (`CONTATO`) e nome do responsável (`CONTROLADOR`).
-2. Rode `npm run paginas` para regenerar `docs/index.html` (Política) e `docs/termos.html` (Termos), na raiz do repositório.
-3. GitHub: Settings > Pages > Branch `main`, pasta `/docs`. Cole os endereços em `POLITICA_URL` e `TERMOS_URL` (`mobile/src/privacy.ts`).
+2. Rode `npm run paginas` para regenerar `web/privacidade.html` (Política) e `web/termos.html` (Termos).
+3. Publique o site no Netlify (veja o README). Os endereços já estão em `POLITICA_URL` e `TERMOS_URL` (`mobile/src/privacy.ts`).
 
 ## 3. Build
 1. `npm install -g eas-cli` (ou use `npx`), depois `eas login` e `eas init`.

@@ -26,7 +26,6 @@ Tijuco-Promocoes/
 ├── web/          Site (HTML, CSS e JavaScript)
 ├── mobile/       Aplicativo (Expo, React Native e TypeScript)
 ├── database/     Scripts do banco de dados (Supabase / PostgreSQL)
-├── docs/         Política de Privacidade e Termos de Uso (GitHub Pages)
 ├── brand/        Arquivos originais do logotipo
 └── README.md
 ```
@@ -116,7 +115,7 @@ A conexão com o Supabase fica em `web/supabase.js` e `mobile/src/supabase.ts`. 
 
 ## Próximos passos
 
-- [ ] Publicar a pasta `docs/` no GitHub Pages e informar os endereços em `mobile/src/privacy.ts`.
+- [x] Publicar a Política de Privacidade e os Termos de Uso (`web/privacidade.html` e `web/termos.html`).
 - [ ] Testar cadastro, login, publicação e exclusão de conta nos dois aplicativos.
 - [ ] Configurar um SMTP próprio no Supabase para os e-mails de confirmação.
 - [ ] Preparar a versão de testes para Android.

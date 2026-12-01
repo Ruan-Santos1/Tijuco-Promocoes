@@ -576,6 +576,16 @@ input[type="file"]::file-selector-button {
 
 .rodape small { color: #9fb0c8; font-size: 12px; }
 
+.rodape-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 10px; }
+
+.rodape-links a { color: #dbe5f2; font-size: 13px; font-weight: 600; }
+
+.rodape-links a:hover { color: var(--dourado); }
+
+.aceite-legal { margin-top: 6px; }
+
+.aceite-legal a { color: var(--azul-700); font-weight: 700; }
+
 /* 11. Janela de detalhes e compartilhamento */
 .modal { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: rgba(7, 23, 43, .68); }
 

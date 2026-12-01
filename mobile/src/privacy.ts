@@ -1,15 +1,15 @@
 // Edite estes dois campos antes de publicar o app.
 export const CONTROLADOR = 'Tijuco Promoções';
 export const CONTATO = 'tritechinfo7@gmail.com';
-// Depois de publicar as páginas (pasta docs/), cole aqui os endereços públicos.
-export const POLITICA_URL = '';
-export const TERMOS_URL = '';
+// Páginas publicadas junto com o site (geradas por `npm run paginas`).
+export const POLITICA_URL = 'https://tijuco-promocoes.netlify.app/privacidade.html';
+export const TERMOS_URL = 'https://tijuco-promocoes.netlify.app/termos.html';
 export const ATUALIZADA_EM = '01/12/2026';
 
 export const POLITICA: { titulo: string; texto: string }[] = [
   {
     titulo: '1. Quem somos',
-    texto: `O aplicativo ${CONTROLADOR} reúne promoções do comércio de Ituiutaba-MG. Esta política explica, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018 – LGPD), como tratamos os dados pessoais de clientes e lojistas. Contato do responsável: ${CONTATO}.`,
+    texto: `O ${CONTROLADOR} (site e aplicativo) reúne promoções do comércio de Ituiutaba-MG. Esta política explica, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018 – LGPD), como tratamos os dados pessoais de clientes e lojistas. Contato do responsável: ${CONTATO}.`,
   },
   {
     titulo: '2. Dados que coletamos',
