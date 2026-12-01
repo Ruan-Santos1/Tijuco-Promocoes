@@ -4,7 +4,7 @@ export const CONTATO = 'tritechinfo7@gmail.com';
 // Depois de publicar as páginas (pasta docs/), cole aqui os endereços públicos.
 export const POLITICA_URL = '';
 export const TERMOS_URL = '';
-export const ATUALIZADA_EM = '08/11/2026';
+export const ATUALIZADA_EM = '01/12/2026';
 
 export const POLITICA: { titulo: string; texto: string }[] = [
   {
@@ -13,7 +13,7 @@ export const POLITICA: { titulo: string; texto: string }[] = [
   },
   {
     titulo: '2. Dados que coletamos',
-    texto: 'Clientes: nome, e-mail e lista de promoções favoritas.\nLojistas: nome da loja, nome do responsável, CPF ou CNPJ, telefone/WhatsApp, endereço, bairro, horário de funcionamento, Instagram, e-mail, promoções e fotos publicadas.\nDados técnicos: informações de sessão guardadas no seu aparelho para manter você conectado.\nNão coletamos sua localização e só acessamos fotos que você escolher ou tirar ao publicar uma oferta.',
+    texto: 'Clientes: nome, e-mail e lista de promoções favoritas.\nLojistas: nome da loja, nome do responsável, CPF ou CNPJ, telefone/WhatsApp, endereço, bairro, horário de funcionamento, Instagram, e-mail, promoções e fotos publicadas.\nDados técnicos: informações de sessão guardadas no seu aparelho para manter você conectado.\nEstatísticas de uso das ofertas: quando alguém abre uma oferta, toca em WhatsApp ou compartilha, registramos o evento com um código aleatório do navegador ou aparelho, sem nome, e-mail ou conta. Os lojistas veem apenas os totais das próprias ofertas.\nNão coletamos sua localização e só acessamos fotos que você escolher ou tirar ao publicar uma oferta.',
   },
   {
     titulo: '3. Para que usamos e base legal',

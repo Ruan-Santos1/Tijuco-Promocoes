@@ -255,3 +255,4 @@ revoke all on function public.bloquear_reativacao() from public, anon, authentic
 -- rodado mais de uma vez). Ele cria a tabela admins, a suspensão de lojas,
 -- o bloqueio de ofertas, o registro de ações e as funções do painel
 -- (web/admin.html), e substitui o gatilho bloquear_reativacao acima.
+-- Em seguida, rode migrations/006_metricas.sql (métricas das ofertas).

@@ -187,6 +187,13 @@ button.numero:hover { border-color: var(--dourado); transform: translateY(-1px);
 
 .lista-registro .vazio { display: block; color: var(--secundario); }
 
+/* Engajamento */
+.aba .desempenho { margin: 0 0 16px; }
+
+.desempenho .admin-duas-colunas { align-items: start; }
+
+.tabela-sub { display: block; color: var(--secundario); font-size: 12px; font-weight: 500; }
+
 /* Janela de confirmação */
 .modal-caixa { display: grid; gap: 12px; }
 

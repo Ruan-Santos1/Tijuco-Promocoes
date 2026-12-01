@@ -24,6 +24,7 @@ Conferido em 01/12/2026: **todos os scripts estão aplicados.**
 | `003_denuncias.sql` | Denúncias de ofertas. | Aplicado |
 | `004_limpeza_politicas.sql` | Remove regras duplicadas e limita o bucket de fotos. | Aplicado |
 | `005_admin.sql` | Painel do administrador: suspensão de lojas, bloqueio de ofertas, denúncias e registro de ações. | Aplicado |
+| `006_metricas.sql` | Métricas das ofertas: visualizações, cliques no WhatsApp e compartilhamentos. | Aplicado |
 
 Recomendação pendente do Supabase: ativar a proteção contra senhas vazadas em
 **Authentication > Sign In / Up > Passwords** no painel (compara a senha com vazamentos conhecidos).
@@ -39,6 +40,7 @@ Recomendação pendente do Supabase: ativar a proteção contra senhas vazadas e
 | `favoritos` | Ofertas salvas por cada usuário. | Só o próprio usuário |
 | `denuncias` | Denúncias de ofertas (criada pelo `003`). | Quem denunciou e o administrador |
 | `admins` | Contas com acesso ao painel do administrador. | Só a própria conta |
+| `eventos_oferta` | Eventos anônimos das ofertas (visualização, WhatsApp, compartilhamento), usados nas métricas. | Só administradores (o lojista vê os totais pela função `minhas_metricas`) |
 | `admin_log` | Registro de tudo o que os administradores fizeram. | Só administradores |
 
 As fotos das ofertas ficam no bucket público `promocoes` do Supabase Storage, em uma pasta por lojista.

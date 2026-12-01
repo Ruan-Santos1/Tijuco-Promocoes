@@ -3,6 +3,7 @@ import { Image, Linking, Modal, ScrollView, Text, View } from 'react-native';
 import { C, s } from './theme';
 import { Btn, Icon } from './ui';
 import { Promo } from './types';
+import { track } from './metrics';
 import { CAT_ICONS, discount, IconName, isoToBr, mapsUrl, money, storeOf, whatsappUrl } from './utils';
 
 type Props = { promo: Promo | null; favorite: boolean; onFav: () => void; onShare: () => void; onClose: () => void; onReport?: () => void };
@@ -42,7 +43,7 @@ export default function PromoDetail({ promo: p, favorite, onFav, onShare, onClos
               {!!p.validade && <Info icon="calendar-outline">Válida até {isoToBr(p.validade)}</Info>}
               {!!l?.endereco && <Info icon="location-outline">{l.endereco}{l.bairro ? ` – ${l.bairro}` : ''}</Info>}
               {!!l?.horario && <Info icon="time-outline">{l.horario}</Info>}
-              {!!zap && <Btn label="Chamar no WhatsApp" kind="whatsapp" icon="logo-whatsapp" onPress={() => open(zap)} />}
+              {!!zap && <Btn label="Chamar no WhatsApp" kind="whatsapp" icon="logo-whatsapp" onPress={() => { track(p?.id, 'whatsapp'); open(zap); }} />}
               {!!mapa && <Btn label="Como chegar" kind="secondary" icon="navigate-outline" onPress={() => open(mapa)} />}
               {!!l?.instagram && <Btn label={`Instagram @${l.instagram}`} kind="secondary" icon="logo-instagram" onPress={() => open(`https://instagram.com/${l.instagram}`)} />}
               <Btn label="Compartilhar oferta" kind="secondary" icon="share-social-outline" onPress={onShare} />

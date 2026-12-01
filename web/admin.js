@@ -28,7 +28,9 @@ const estado = {
   denuncias: [],
   registro: [],
   filtroDenuncia: 'pendente',
-  filtroLoja: 'todas'
+  filtroLoja: 'todas',
+  metricas: null,
+  diasMetricas: 30
 };
 
 let temporizadorAviso = null;
@@ -150,14 +152,15 @@ function renderAba() {
 
 async function carregarTudo() {
   try {
-    const [painel, lojas, ofertas, denuncias, registro] = await Promise.all([
+    const [painel, lojas, ofertas, denuncias, registro, metricas] = await Promise.all([
       rpc('admin_painel'),
       rpc('admin_lojas'),
       rpc('admin_promocoes'),
       rpc('admin_denuncias'),
-      rpc('admin_registro', { p_limite: 200 })
+      rpc('admin_registro', { p_limite: 200 }),
+      rpc('admin_metricas', { p_dias: estado.diasMetricas })
     ]);
-    Object.assign(estado, { painel, lojas, ofertas, denuncias, registro });
+    Object.assign(estado, { painel, lojas, ofertas, denuncias, registro, metricas });
     atualizarContador();
     montarFiltroLojas();
     renderAba();
@@ -227,6 +230,84 @@ function renderPainel() {
     : '<p class="texto-suave">Nenhuma oferta publicada ainda.</p>';
 
   $('#ultimasAcoes').innerHTML = registroHTML(estado.registro.slice(0, 6), true);
+  renderEngajamento();
+}
+
+/* ENGAJAMENTO (métricas das ofertas) */
+
+function variacao(atual, anterior) {
+  atual = Number(atual || 0);
+  anterior = Number(anterior || 0);
+  if (!anterior) return atual ? '<small class="variacao sobe">novo no período</small>' : '';
+  const pct = Math.round(((atual - anterior) / anterior) * 100);
+  if (pct === 0) return '<small class="variacao">igual ao período anterior</small>';
+  return `<small class="variacao ${pct > 0 ? 'sobe' : 'desce'}">${pct > 0 ? '▲' : '▼'} ${Math.abs(pct)}% vs. período anterior</small>`;
+}
+
+function tabelaRanking(titulo, linhas, colunaNome) {
+  if (!linhas.length) return '';
+  return `
+    <div class="tabela-rolagem">
+      <table class="tabela-metricas">
+        <caption>${esc(titulo)}</caption>
+        <thead><tr><th>${esc(colunaNome)}</th><th>Visualizações</th><th>WhatsApp</th></tr></thead>
+        <tbody>${linhas.join('')}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderEngajamento() {
+  const caixa = $('#engajamento');
+  const m = estado.metricas;
+  if (!caixa) return;
+  if (!m) { caixa.innerHTML = '<p class="texto-suave">Não foi possível carregar as métricas.</p>'; return; }
+
+  const t = m.totais || {};
+  const ant = m.anterior || {};
+  const dias = m.diario || [];
+  const maior = Math.max(1, ...dias.map((d) => Number(d.visualizacoes)));
+  const rotuloDia = (dia) => `${String(dia).slice(8, 10)}/${String(dia).slice(5, 7)}`;
+  const taxa = t.visualizacoes ? Math.round((t.whatsapp / t.visualizacoes) * 100) : 0;
+
+  const barras = dias.map((d) => {
+    const texto = `${rotuloDia(d.dia)}: ${numero(d.visualizacoes)} visualizações, ${numero(d.whatsapp)} no WhatsApp`;
+    return `<div class="grafico-coluna" tabindex="0" role="img" aria-label="${esc(texto)}" data-dica="${esc(texto)}"><i style="height:${(Number(d.visualizacoes) / maior) * 100}%"></i></div>`;
+  }).join('');
+
+  const topOfertas = (m.top_ofertas || []).map((o) => `
+    <tr><td>${esc(o.titulo)}<small class="tabela-sub">${esc(o.nome_loja || '')}</small></td>
+    <td>${numero(o.visualizacoes)}</td><td>${numero(o.whatsapp)}</td></tr>`);
+  const topLojas = (m.top_lojas || []).map((l) => `
+    <tr><td>${esc(l.nome_loja)}</td><td>${numero(l.visualizacoes)}</td><td>${numero(l.whatsapp)}</td></tr>`);
+
+  caixa.innerHTML = `
+    <div class="metricas-numeros">
+      <div class="metrica">${icone('eye')}<strong>${numero(t.visualizacoes)}</strong><span>Visualizações</span>${variacao(t.visualizacoes, ant.visualizacoes)}</div>
+      <div class="metrica">${icone('chat')}<strong>${numero(t.whatsapp)}</strong><span>Cliques no WhatsApp</span>${variacao(t.whatsapp, ant.whatsapp)}</div>
+      <div class="metrica">${icone('users')}<strong>${numero(t.visitantes)}</strong><span>Pessoas diferentes</span>
+        <small class="variacao">${numero(t.site)} eventos no site · ${numero(t.app)} no app</small></div>
+      <div class="metrica">${icone('share')}<strong>${numero(t.compartilhamentos)}</strong><span>Compartilhamentos</span>
+        <small class="variacao">${taxa}% das visualizações viraram contato</small></div>
+    </div>
+
+    <div class="grafico">
+      <div class="grafico-cabecalho">
+        <h3>Visualizações por dia</h3>
+        <span class="texto-suave">Passe o mouse ou toque em uma barra</span>
+      </div>
+      <div class="grafico-barras">${barras}</div>
+      <div class="grafico-eixo">
+        <span>${dias.length ? rotuloDia(dias[0].dia) : ''}</span>
+        <span>${dias.length ? rotuloDia(dias[dias.length - 1].dia) : ''}</span>
+      </div>
+      <p class="grafico-dica" id="graficoDica" aria-live="polite">&nbsp;</p>
+    </div>
+
+    <div class="admin-duas-colunas">
+      ${tabelaRanking('Ofertas mais vistas', topOfertas, 'Oferta') || '<p class="texto-suave">Nenhuma visualização no período.</p>'}
+      ${tabelaRanking('Lojas mais procuradas', topLojas, 'Loja')}
+    </div>
+  `;
 }
 
 /* DENÚNCIAS */
@@ -668,6 +749,24 @@ function eventos() {
     $$('[data-filtro-loja]').forEach((x) => x.classList.toggle('ativo', x === b));
     renderLojas();
   }));
+
+  $('#periodoAdmin').addEventListener('change', async (evento) => {
+    estado.diasMetricas = Number(evento.target.value) || 30;
+    try {
+      estado.metricas = await rpc('admin_metricas', { p_dias: estado.diasMetricas });
+    } catch (erro) {
+      aviso(mensagemErro(erro));
+    }
+    renderEngajamento();
+  });
+
+  const mostrarDica = (evento) => {
+    const coluna = evento.target.closest?.('.grafico-coluna');
+    if (coluna && $('#graficoDica')) $('#graficoDica').textContent = coluna.dataset.dica;
+  };
+  document.addEventListener('mouseover', mostrarDica);
+  document.addEventListener('focusin', mostrarDica);
+  document.addEventListener('click', mostrarDica);
 
   $('#buscaLojas').addEventListener('input', renderLojas);
   $('#buscaOfertas').addEventListener('input', renderOfertas);

@@ -18,6 +18,8 @@ let imagemAtual = '';        // foto já salva da promoção em edição
 let editandoId = null;       // id da promoção em edição (null = publicando nova)
 let minhasPromos = [];       // promoções do lojista logado, inclusive pausadas e vencidas
 let temporizadorAviso = null;
+let metricasLoja = null;     // desempenho das ofertas do lojista logado
+let periodoMetricas = 30;    // dias mostrados no painel de desempenho
 
 /* UTILITÁRIOS */
 
@@ -399,6 +401,156 @@ async function carregarDados() {
   await renderLoja();
 }
 
+/* MÉTRICAS (visualizações, cliques no WhatsApp e compartilhamentos) */
+
+/* Código aleatório deste navegador. Não identifica a pessoa; só evita contar
+   o mesmo clique várias vezes. */
+function visitanteId() {
+  try {
+    let id = localStorage.getItem('tp_visitante');
+    if (!id) {
+      id = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      localStorage.setItem('tp_visitante', id);
+    }
+    return id;
+  } catch {
+    if (!window.__tpVisitante) window.__tpVisitante = `s-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    return window.__tpVisitante;
+  }
+}
+
+/* Envia o evento sem travar a tela. Falhas são ignoradas. */
+function registrarEvento(promocaoId, tipo) {
+  if (typeof supabaseClient === 'undefined' || !promocaoId) return;
+  supabaseClient
+    .rpc('registrar_evento', {
+      p_promocao: String(promocaoId),
+      p_tipo: tipo,
+      p_origem: 'site',
+      p_visitante: visitanteId()
+    })
+    .then(({ error }) => { if (error) console.warn('Métrica não registrada:', error.message); });
+}
+
+function numeroBR(valor) {
+  return Number(valor || 0).toLocaleString('pt-BR');
+}
+
+function variacaoHTML(atual, anterior) {
+  atual = Number(atual || 0);
+  anterior = Number(anterior || 0);
+  if (!anterior) return atual ? '<small class="variacao sobe">novo no período</small>' : '';
+  const pct = Math.round(((atual - anterior) / anterior) * 100);
+  if (pct === 0) return '<small class="variacao">igual ao período anterior</small>';
+  return `<small class="variacao ${pct > 0 ? 'sobe' : 'desce'}">${pct > 0 ? '▲' : '▼'} ${Math.abs(pct)}% vs. período anterior</small>`;
+}
+
+async function carregarMetricas() {
+  if (!$('#desempenho') || !usuarioAtual()) return;
+
+  try {
+    const { data, error } = await supabaseClient.rpc('minhas_metricas', { p_dias: periodoMetricas });
+    if (error) throw error;
+    metricasLoja = data;
+  } catch (erro) {
+    console.error('Erro ao carregar métricas:', erro);
+    metricasLoja = null;
+  }
+
+  renderMetricas();
+}
+
+function metricasDaOferta(id) {
+  return (metricasLoja?.ofertas || []).find((o) => String(o.id) === String(id));
+}
+
+function renderMetricas() {
+  const corpo = $('#desempenhoCorpo');
+  if (!corpo) return;
+
+  if (!metricasLoja) {
+    corpo.innerHTML = '<p class="texto-secundario">Não foi possível carregar o desempenho agora.</p>';
+    return;
+  }
+
+  const t = metricasLoja.totais || {};
+  const ant = metricasLoja.anterior || {};
+  const taxa = t.visualizacoes ? Math.round((t.whatsapp / t.visualizacoes) * 100) : 0;
+  const dias = metricasLoja.diario || [];
+  const maior = Math.max(1, ...dias.map((d) => Number(d.visualizacoes)));
+  const rotuloDia = (dia) => `${String(dia).slice(8, 10)}/${String(dia).slice(5, 7)}`;
+
+  const barras = dias.map((d) => {
+    const altura = (Number(d.visualizacoes) / maior) * 100;
+    const texto = `${rotuloDia(d.dia)}: ${numeroBR(d.visualizacoes)} visualizações, ${numeroBR(d.whatsapp)} no WhatsApp`;
+    return `<div class="grafico-coluna" tabindex="0" role="img" aria-label="${esc(texto)}" data-dica="${esc(texto)}"><i style="height:${altura}%"></i></div>`;
+  }).join('');
+
+  const ofertas = (metricasLoja.ofertas || []).slice(0, 8);
+  const linhas = ofertas.map((o) => `
+    <tr>
+      <td>${esc(o.titulo)}</td>
+      <td>${numeroBR(o.visualizacoes)}</td>
+      <td>${numeroBR(o.whatsapp)}</td>
+      <td>${numeroBR(o.compartilhamentos)}</td>
+    </tr>`).join('');
+
+  corpo.innerHTML = `
+    <div class="metricas-numeros">
+      <div class="metrica">
+        ${icone('eye')}
+        <strong>${numeroBR(t.visualizacoes)}</strong>
+        <span>Visualizações</span>
+        ${variacaoHTML(t.visualizacoes, ant.visualizacoes)}
+      </div>
+      <div class="metrica">
+        ${icone('chat')}
+        <strong>${numeroBR(t.whatsapp)}</strong>
+        <span>Cliques no WhatsApp</span>
+        ${variacaoHTML(t.whatsapp, ant.whatsapp)}
+      </div>
+      <div class="metrica">
+        ${icone('users')}
+        <strong>${numeroBR(t.visitantes)}</strong>
+        <span>Pessoas diferentes</span>
+      </div>
+      <div class="metrica">
+        ${icone('share')}
+        <strong>${numeroBR(t.compartilhamentos)}</strong>
+        <span>Compartilhamentos</span>
+        <small class="variacao">${taxa}% das visualizações viraram contato</small>
+      </div>
+    </div>
+
+    <div class="grafico">
+      <div class="grafico-cabecalho">
+        <h3>Visualizações por dia</h3>
+        <span class="texto-secundario">Passe o mouse ou toque em uma barra</span>
+      </div>
+      <div class="grafico-barras">${barras}</div>
+      <div class="grafico-eixo">
+        <span>${dias.length ? rotuloDia(dias[0].dia) : ''}</span>
+        <span>${dias.length ? rotuloDia(dias[dias.length - 1].dia) : ''}</span>
+      </div>
+      <p class="grafico-dica" id="graficoDica" aria-live="polite">&nbsp;</p>
+    </div>
+
+    ${ofertas.length ? `
+      <div class="tabela-rolagem">
+        <table class="tabela-metricas">
+          <caption>Ofertas mais vistas no período</caption>
+          <thead><tr><th>Oferta</th><th>Visualizações</th><th>WhatsApp</th><th>Compart.</th></tr></thead>
+          <tbody>${linhas}</tbody>
+        </table>
+      </div>` : ''}
+
+    <p class="texto-secundario nota-metricas">
+      Visualização é quando alguém abre os detalhes da oferta. As suas próprias visitas não contam,
+      e a mesma pessoa conta uma vez a cada 30 minutos.
+    </p>
+  `;
+}
+
 /* CARTÕES */
 
 function estadoVazio(titulo, descricao, nomeIcone = 'tag') {
@@ -473,6 +625,12 @@ function statusHTML(p) {
   }
 
   return `<li class="ok">${icone('tag')}<span>Ativa</span></li>`;
+}
+
+function metricasCardHTML(p) {
+  const m = metricasDaOferta(p.id);
+  if (!m) return '';
+  return `<li class="metricas-card">${icone('eye')}<span>${numeroBR(m.visualizacoes)} visualizações · ${numeroBR(m.whatsapp)} no WhatsApp <small>(${periodoMetricas} dias)</small></span></li>`;
 }
 
 function cardHTML(p, modo = 'publico') {
@@ -566,6 +724,8 @@ function cardHTML(p, modo = 'publico') {
               href="${esc(zap)}"
               target="_blank"
               rel="noopener noreferrer"
+              data-evento="whatsapp"
+              data-id="${esc(p.id)}"
             >
               ${icone('chat')}
               WhatsApp
@@ -625,7 +785,7 @@ function cardHTML(p, modo = 'publico') {
         <ul class="card-meta">
           ${
             modo === 'loja'
-              ? statusHTML(p)
+              ? statusHTML(p) + metricasCardHTML(p)
               : `<li>${icone('store')}<span>${esc(nomeLoja)}</span></li>`
           }
           <li class="${validade.urgente ? 'urgente' : ''}">
@@ -869,12 +1029,8 @@ async function renderLoja() {
 
     minhasPromos = (minhasDb || []).map(formatarPromo);
 
-    $('#minhas').innerHTML = minhasPromos.length
-      ? minhasPromos.map((p) => cardHTML(p, 'loja')).join('')
-      : estadoVazio(
-          'Você ainda não publicou ofertas',
-          'Use o formulário acima para publicar sua primeira promoção.'
-        );
+    await carregarMetricas();
+    renderMinhas();
 
   } catch (erro) {
     console.error('Erro ao carregar loja:', erro);
@@ -886,6 +1042,19 @@ async function renderLoja() {
       'Não foi possível carregar os dados da loja. Confira as permissões do Supabase.'
     );
   }
+}
+
+
+function renderMinhas() {
+  const lista = $('#minhas');
+  if (!lista) return;
+
+  lista.innerHTML = minhasPromos.length
+    ? minhasPromos.map((p) => cardHTML(p, 'loja')).join('')
+    : estadoVazio(
+        'Você ainda não publicou ofertas',
+        'Use o formulário acima para publicar sua primeira promoção.'
+      );
 }
 
 
@@ -1371,6 +1540,29 @@ function eventos() {
 
   $('#remover-imagem')?.addEventListener('click', limparImagem);
 
+  // Conta o clique no WhatsApp sem impedir que o link abra.
+  document.addEventListener('click', (evento) => {
+    const link = evento.target.closest('[data-evento]');
+    if (link) registrarEvento(link.dataset.id, link.dataset.evento);
+  });
+
+  // Período do painel de desempenho.
+  $('#periodoMetricas')?.addEventListener('change', async (evento) => {
+    periodoMetricas = Number(evento.target.value) || 30;
+    await carregarMetricas();
+    renderMinhas();
+  });
+
+  // Dica do gráfico ao passar o mouse, focar ou tocar em uma barra.
+  const mostrarDica = (evento) => {
+    const coluna = evento.target.closest?.('.grafico-coluna');
+    const dica = $('#graficoDica');
+    if (coluna && dica) dica.textContent = coluna.dataset.dica;
+  };
+  document.addEventListener('mouseover', mostrarDica);
+  document.addEventListener('focusin', mostrarDica);
+  document.addEventListener('click', mostrarDica);
+
   document.addEventListener('click', (evento) => {
     const botao = evento.target.closest('[data-acao]');
 
@@ -1652,6 +1844,8 @@ function detalhes(id) {
     return;
   }
 
+  registrarEvento(p.id, 'visualizacao');
+
   const l = lojaDe(p) || {};
   const foto = fonteImagem(p.imagem);
   const zap = linkWhatsApp(l, p);
@@ -1688,7 +1882,7 @@ function detalhes(id) {
     </div>
 
     <div class="card-acoes">
-      ${zap ? `<a class="botao botao-whatsapp" href="${esc(zap)}" target="_blank" rel="noopener noreferrer">${icone('chat')}Chamar no WhatsApp</a>` : ''}
+      ${zap ? `<a class="botao botao-whatsapp" href="${esc(zap)}" target="_blank" rel="noopener noreferrer" data-evento="whatsapp" data-id="${esc(p.id)}">${icone('chat')}Chamar no WhatsApp</a>` : ''}
       <button type="button" class="botao botao-secundario" data-acao="compartilhar" data-id="${esc(p.id)}">${icone('share')}Compartilhar</button>
     </div>
   `);
@@ -1697,6 +1891,8 @@ function detalhes(id) {
 async function compartilhar(id) {
   const p = buscarPromocao(id);
   if (!p) return;
+
+  registrarEvento(p.id, 'compartilhamento');
 
   const url = linkPromocao(p.id);
   const texto = textoCompartilhar(p);

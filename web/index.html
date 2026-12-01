@@ -53,6 +53,8 @@
         <symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></symbol>
         <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></symbol>
         <symbol id="i-play" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></symbol>
+        <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+        <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
     </svg>
 
 
@@ -458,6 +460,31 @@
                 </div>
 
                 <div id="avisoSuspensa" class="aviso-moderacao" role="alert" hidden></div>
+
+
+                <!-- ================================= -->
+                <!-- DESEMPENHO DAS OFERTAS -->
+                <!-- ================================= -->
+
+                <section id="desempenho" class="painel desempenho" aria-labelledby="tituloDesempenho">
+                    <div class="desempenho-cabecalho">
+                        <div>
+                            <h2 id="tituloDesempenho">Desempenho das suas ofertas</h2>
+                            <p class="texto-secundario">Quantas pessoas viram suas ofertas e chamaram a loja.</p>
+                        </div>
+                        <label for="periodoMetricas" class="periodo">
+                            Período
+                            <select id="periodoMetricas">
+                                <option value="7">Últimos 7 dias</option>
+                                <option value="30" selected>Últimos 30 dias</option>
+                                <option value="90">Últimos 90 dias</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div id="desempenhoCorpo">
+                        <p class="texto-secundario">Carregando…</p>
+                    </div>
+                </section>
 
 
                 <!-- ================================= -->

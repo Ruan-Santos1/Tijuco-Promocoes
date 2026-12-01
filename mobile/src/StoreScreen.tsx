@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, Image, Platform, Text, TouchableOpacity, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { supabase } from './supabase';
 import { C, s } from './theme';
 import { Btn, Chips, Field, Icon, PromoCard } from './ui';
 import { Loja, Promo } from './types';
+import { loadShopMetrics, ShopMetrics } from './metrics';
 import {
   base64ToBytes, brToIso, CATS, daysLeft, discount, fmtMoneyNum, isoToBr, maskDate, maskMoney, maskPhone,
   money, parseMoney, statusOf, todayIso, cleanInstagram,
@@ -47,6 +48,11 @@ export default function StoreScreen({ userId, shop, mine, reload, onShare, onEdi
     horario: shop.horario || '', instagram: shop.instagram || '', categoria_loja: shop.categoria_loja || '',
   });
   const setD = (k: keyof Draft) => (v: string) => setDraft((p) => ({ ...p, [k]: v }));
+
+  /* ---------- desempenho (últimos 30 dias) ---------- */
+  const [metrics, setMetrics] = useState<ShopMetrics | null>(null);
+  useEffect(() => { loadShopMetrics(30).then(setMetrics); }, [mine]);
+  const metricOf = (id: string) => metrics?.ofertas.find((o) => o.id === id);
 
   /* ---------- foto ---------- */
   const pick = async (camera: boolean) => {
@@ -160,6 +166,31 @@ export default function StoreScreen({ userId, shop, mine, reload, onShare, onEdi
         ))}
       </View>
 
+      {!!metrics && (
+        <View style={s.panel}>
+          <Text style={s.panelTitle}>Desempenho · últimos 30 dias</Text>
+          <Text style={s.panelText}>Quantas pessoas viram suas ofertas e chamaram a loja.</Text>
+          <View style={[s.stats, { marginTop: 10 }]}>
+            {([
+              ['eye-outline', metrics.totais.visualizacoes, 'Visualizações'],
+              ['logo-whatsapp', metrics.totais.whatsapp, 'No WhatsApp'],
+              ['people-outline', metrics.totais.visitantes, 'Pessoas'],
+            ] as const).map(([icon, n, label]) => (
+              <View key={label} style={s.stat}>
+                <Icon name={icon} size={16} color={C.navy} />
+                <Text style={s.statNum}>{Number(n).toLocaleString('pt-BR')}</Text>
+                <Text style={s.muted}>{label}</Text>
+              </View>
+            ))}
+          </View>
+          <Text style={[s.panelText, { marginTop: 10 }]}>
+            {metrics.totais.visualizacoes
+              ? `${Math.round((metrics.totais.whatsapp / metrics.totais.visualizacoes) * 100)}% das visualizações viraram contato no WhatsApp. Suas próprias visitas não contam.`
+              : 'Ainda não há visualizações no período. Compartilhe suas ofertas para atrair clientes.'}
+          </Text>
+        </View>
+      )}
+
       {!!shop.suspensa && (
         <View style={s.notice}>
           <Text style={[s.panelText, { marginHorizontal: 0, color: C.red, fontWeight: '700' }]}>Sua loja está suspensa pela moderação.</Text>
@@ -227,6 +258,14 @@ export default function StoreScreen({ userId, shop, mine, reload, onShare, onEdi
         return (
           <View key={p.id}>
             <PromoCard p={{ ...p, lojas: shop }} />
+            {!!metricOf(p.id) && (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginLeft: 6, marginTop: -6, marginBottom: 8 }}>
+                <Icon name="eye-outline" size={13} color={C.navy} />
+                <Text style={[s.badgeText, { flexShrink: 1 }]}>
+                  {metricOf(p.id)!.visualizacoes} visualizações · {metricOf(p.id)!.whatsapp} no WhatsApp (30 dias)
+                </Text>
+              </View>
+            )}
             {!!p.bloqueada && (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginLeft: 6, marginTop: -6, marginBottom: 10 }}>
                 <Icon name="ban-outline" size={13} color={C.red} />

@@ -353,6 +353,96 @@ input[type="file"]::file-selector-button {
 
 .aviso-moderacao strong { color: var(--vermelho); }
 
+/* Desempenho das ofertas (painel do lojista) */
+.desempenho { display: grid; gap: 18px; margin-bottom: 22px; }
+
+.desempenho > * { min-width: 0; }
+
+#desempenhoCorpo, #engajamento { display: grid; gap: 16px; min-width: 0; }
+
+.desempenho-cabecalho { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+
+.desempenho-cabecalho h2 { margin: 0; font-size: 22px; font-weight: 800; }
+
+.desempenho-cabecalho p { margin: 4px 0 0; }
+
+.periodo { min-width: 190px; }
+
+.metricas-numeros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+.metrica { display: grid; gap: 2px; align-content: start; border: 1px solid var(--linha); border-radius: 12px; padding: 14px; background: var(--fundo); }
+
+.metrica .icone { width: 20px; height: 20px; margin-bottom: 4px; color: var(--azul-700); }
+
+.metrica strong { color: var(--azul-900); font-size: 26px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+
+.metrica span { color: var(--secundario); font-size: 13px; font-weight: 600; }
+
+.variacao { color: var(--secundario); font-size: 12px; font-weight: 600; }
+
+.variacao.sobe { color: var(--verde); }
+
+.variacao.desce { color: var(--vermelho); }
+
+.grafico { border: 1px solid var(--linha); border-radius: 12px; padding: 14px 16px 10px; }
+
+.grafico-cabecalho { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 12px; }
+
+.grafico-cabecalho h3 { margin: 0; font-size: 15px; }
+
+.grafico-cabecalho span { font-size: 12px; }
+
+.grafico-barras {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 140px;
+  border-bottom: 1px solid var(--linha);
+  background-image: linear-gradient(to top, transparent calc(50% - .5px), #eef1f5 calc(50% - .5px), #eef1f5 calc(50% + .5px), transparent calc(50% + .5px));
+}
+
+.grafico-coluna { display: flex; flex: 1 1 0; align-items: flex-end; height: 100%; min-width: 0; cursor: default; outline-offset: 1px; }
+
+.grafico-coluna i { display: block; width: 100%; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--azul-700); transition: background .15s; }
+
+.grafico-coluna:hover i, .grafico-coluna:focus i { background: var(--dourado); }
+
+.grafico-eixo { display: flex; justify-content: space-between; margin-top: 6px; color: var(--secundario); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+.grafico-dica { min-height: 20px; margin: 6px 0 0; color: var(--azul-900); font-size: 13px; font-weight: 600; }
+
+.tabela-rolagem { overflow-x: auto; }
+
+.tabela-metricas { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+
+.tabela-metricas caption { margin-bottom: 8px; color: var(--azul-900); font-size: 15px; font-weight: 800; text-align: left; }
+
+.tabela-metricas th, .tabela-metricas td { border-bottom: 1px solid var(--linha); padding: 9px 8px; text-align: right; font-variant-numeric: tabular-nums; }
+
+.tabela-metricas th:first-child, .tabela-metricas td:first-child { padding-left: 0; text-align: left; }
+
+.tabela-metricas th { color: var(--secundario); font-size: 12px; font-weight: 700; }
+
+.nota-metricas { margin: 0; font-size: 12.5px; }
+
+.card-meta .metricas-card { color: var(--azul-700); font-weight: 600; }
+
+.card-meta .metricas-card small { color: var(--secundario); font-weight: 500; }
+
+@media (max-width: 900px) {
+  .metricas-numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 680px) {
+  .tabela-metricas { font-size: 12.5px; }
+
+  .tabela-metricas td:first-child { min-width: 150px; }
+
+  .tabela-metricas th, .tabela-metricas td { padding: 8px 6px; }
+
+  .metrica strong { font-size: 22px; }
+}
+
 .card-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; }
 
 .card-acoes .botao { flex: 1; }

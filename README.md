@@ -63,6 +63,7 @@ As cores ficam em `web/style.css` (variáveis no início do arquivo) e em `mobil
 | Denúncia de promoções | — | ✔ |
 | Exclusão de conta | — | ✔ |
 | Painel do administrador (moderação, lojas, ofertas e registro) | ✔ | — |
+| Métricas: visualizações, cliques no WhatsApp e compartilhamentos | ✔ | ✔ |
 
 ## Tecnologias
 
@@ -121,7 +122,8 @@ A conexão com o Supabase fica em `web/supabase.js` e `mobile/src/supabase.ts`. 
 - [ ] Preparar a versão de testes para Android.
 - [x] Publicar o site em produção.
 - [x] Painel do administrador.
-- [ ] Métricas de visualizações e cliques no WhatsApp por oferta.
+- [x] Métricas de visualizações e cliques no WhatsApp por oferta.
+- [ ] Planos pagos para lojistas (destaque e plano Pro).
 
 ## Objetivo acadêmico e profissional
 

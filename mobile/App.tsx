@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { Session } from '@supabase/supabase-js';
 import { supabase } from './src/supabase';
+import { track } from './src/metrics';
 import { ensureProfile } from './src/profile';
 import { s, C } from './src/theme';
 import { Loja, Promo, Role, Sort, Tab } from './src/types';
@@ -140,8 +141,11 @@ export default function App() {
     })();
   }, [linkedId, busy, promos]);
 
+  // Conta uma visualização sempre que alguém abre os detalhes de uma oferta.
+  useEffect(() => { if (selected) track(selected.id, 'visualizacao'); }, [selected?.id]);
+
   /* ---------- ações ---------- */
-  const share = async (p: Promo) => { try { await Share.share({ message: shareMessage(p), title: p.titulo }); } catch { /* cancelado */ } };
+  const share = async (p: Promo) => { track(p.id, 'compartilhamento'); try { await Share.share({ message: shareMessage(p), title: p.titulo }); } catch { /* cancelado */ } };
 
   const toggleFavorite = async (p: Promo) => {
     if (!session) { Alert.alert('Entre na conta', 'Faça login para salvar seus favoritos.'); setTab('Perfil'); setSelected(null); return; }
