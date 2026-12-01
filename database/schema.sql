@@ -247,3 +247,11 @@ create trigger trg_bloquear_reativacao before update on public.promocoes
 -- As funções de gatilho não devem ser chamadas diretamente pela API
 revoke all on function public.ocultar_promocao_denunciada() from public, anon, authenticated;
 revoke all on function public.bloquear_reativacao() from public, anon, authenticated;
+
+-- =====================================================================
+-- 5. PAINEL DO ADMINISTRADOR
+-- =====================================================================
+-- Depois deste arquivo, rode também migrations/005_admin.sql (pode ser
+-- rodado mais de uma vez). Ele cria a tabela admins, a suspensão de lojas,
+-- o bloqueio de ofertas, o registro de ações e as funções do painel
+-- (web/admin.html), e substitui o gatilho bloquear_reativacao acima.

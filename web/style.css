@@ -338,6 +338,21 @@ input[type="file"]::file-selector-button {
 
 .card-meta .pausada { color: var(--dourado-escuro); font-weight: 600; }
 
+.card-meta .bloqueada { color: var(--vermelho); font-weight: 600; }
+
+.aviso-moderacao {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border: 1px solid #f2d3d0;
+  border-radius: var(--raio);
+  background: var(--vermelho-suave);
+  color: var(--texto);
+}
+
+.aviso-moderacao strong { color: var(--vermelho); }
+
 .card-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; }
 
 .card-acoes .botao { flex: 1; }

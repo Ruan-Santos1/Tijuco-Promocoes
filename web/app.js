@@ -338,6 +338,8 @@ function formatarPromo(p) {
     categoria: p.categoria || 'Outros',
     validade: p.validade || '',
     ativa: p.ativa !== false,
+    bloqueada: p.bloqueada === true,
+    motivoBloqueio: p.bloqueio_motivo || '',
     criada: p.created_at ? new Date(p.created_at).getTime() : 0
   };
 }
@@ -356,6 +358,7 @@ async function carregarDados() {
       .from('promocoes')
       .select('*')
       .eq('ativa', true)
+      .eq('bloqueada', false)
       .order('created_at', { ascending: false });
 
     if (erroPromos) throw erroPromos;
@@ -456,6 +459,11 @@ function linkWhatsApp(loja, promocao) {
 
 /* Situação da oferta na área do lojista. */
 function statusHTML(p) {
+  if (p.bloqueada) {
+    const motivo = p.motivoBloqueio ? `: ${esc(p.motivoBloqueio)}` : '';
+    return `<li class="bloqueada">${icone('x')}<span>Bloqueada pela moderação${motivo}. Não aparece para os clientes.</span></li>`;
+  }
+
   if (diasRestantes(p.validade) < 0) {
     return `<li>${icone('clock')}<span>Vencida — edite a validade para reativar</span></li>`;
   }
@@ -830,6 +838,22 @@ async function renderLoja() {
     painel.hidden = false;
 
     $('#nomeLoja').textContent = perfilLoja.nome_loja;
+
+    const avisoSuspensa = $('#avisoSuspensa');
+    if (avisoSuspensa) {
+      avisoSuspensa.hidden = !perfilLoja.suspensa;
+      avisoSuspensa.innerHTML = perfilLoja.suspensa
+        ? `<strong>Sua loja está suspensa pela moderação.</strong>
+           <span>${perfilLoja.suspensa_motivo ? `Motivo: ${esc(perfilLoja.suspensa_motivo)}. ` : ''}Suas ofertas não aparecem para os clientes e não é possível publicar novas. Fale com o Tijuco Promoções para regularizar.</span>`
+        : '';
+    }
+
+    // Mostra o atalho do painel Admin só para administradores.
+    const linkAdmin = $('#linkAdmin');
+    if (linkAdmin) {
+      const { data: ehAdmin } = await supabaseClient.rpc('is_admin');
+      linkAdmin.hidden = ehAdmin !== true;
+    }
 
     montarPerfil(perfilLoja);
 

@@ -15,7 +15,7 @@ No painel do Supabase: **SQL Editor > New query**, cole o conteúdo do arquivo e
 
 ## Situação das atualizações no banco de produção
 
-Conferido em 13/11/2026: **todos os scripts estão aplicados.**
+Conferido em 01/12/2026: **todos os scripts estão aplicados.**
 
 | Script | O que faz | Situação |
 |---|---|---|
@@ -23,6 +23,7 @@ Conferido em 13/11/2026: **todos os scripts estão aplicados.**
 | `002_clientes_fotos_exclusao_conta.sql` | Tabela `clientes`, bucket de fotos e exclusão de conta. | Aplicado |
 | `003_denuncias.sql` | Denúncias de ofertas. | Aplicado |
 | `004_limpeza_politicas.sql` | Remove regras duplicadas e limita o bucket de fotos. | Aplicado |
+| `005_admin.sql` | Painel do administrador: suspensão de lojas, bloqueio de ofertas, denúncias e registro de ações. | Aplicado |
 
 Recomendação pendente do Supabase: ativar a proteção contra senhas vazadas em
 **Authentication > Sign In / Up > Passwords** no painel (compara a senha com vazamentos conhecidos).
@@ -36,10 +37,32 @@ Recomendação pendente do Supabase: ativar a proteção contra senhas vazadas e
 | `clientes` | Nome do cliente e aceite da política. | Só o próprio cliente |
 | `promocoes` | Ofertas publicadas pelas lojas. | Todos veem as ativas; o lojista vê todas as suas |
 | `favoritos` | Ofertas salvas por cada usuário. | Só o próprio usuário |
-| `denuncias` | Denúncias de ofertas (criada pelo `003`). | Só quem denunciou |
+| `denuncias` | Denúncias de ofertas (criada pelo `003`). | Quem denunciou e o administrador |
+| `admins` | Contas com acesso ao painel do administrador. | Só a própria conta |
+| `admin_log` | Registro de tudo o que os administradores fizeram. | Só administradores |
 
 As fotos das ofertas ficam no bucket público `promocoes` do Supabase Storage, em uma pasta por lojista.
 
+## Painel do administrador
+
+O painel fica em **/admin.html** no site (https://tijuco-promocoes.netlify.app/admin.html). Ele mostra os números da plataforma, as denúncias, as lojas, todas as ofertas e o registro de ações.
+
+- **Segurança:** toda leitura e ação do painel passa pelas funções `admin_*` do banco, que conferem se a conta está na tabela `admins` e gravam o registro em `admin_log`.
+- **Suspender loja:** as ofertas da loja somem do site e do aplicativo e ela não publica novas (`lojas.suspensa`).
+- **Bloquear oferta:** a oferta some para o público, e o lojista vê o motivo (`promocoes.bloqueada`).
+- O lojista **não consegue** desfazer uma suspensão ou um bloqueio: gatilhos do banco impedem a alteração pelo site e pelo aplicativo.
+
+Para dar acesso de administrador a outra conta, rode no SQL Editor:
+
+```sql
+insert into public.admins (user_id)
+select id from auth.users where email = 'email-da-pessoa@exemplo.com';
+```
+
 ## Moderação de denúncias
 
-Com 3 denúncias pendentes de pessoas diferentes, a oferta é ocultada automaticamente. Para analisar, abra **Table Editor > denuncias**. Depois, mude `status` para `analisada` (a oferta pode voltar com `ativa = true`) ou apague a promoção.
+Com 3 denúncias pendentes, a oferta é bloqueada automaticamente até a análise. No painel, aba **Denúncias**:
+
+- **Descartar e liberar:** arquiva as denúncias (`descartada`) e libera a oferta.
+- **Aceitar e bloquear:** marca as denúncias como `procedente` e mantém a oferta bloqueada, com o motivo.
+- **Excluir oferta:** apaga a oferta e a foto.

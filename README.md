@@ -62,6 +62,7 @@ As cores ficam em `web/style.css` (variáveis no início do arquivo) e em `mobil
 | Conta de cliente | — | ✔ |
 | Denúncia de promoções | — | ✔ |
 | Exclusão de conta | — | ✔ |
+| Painel do administrador (moderação, lojas, ofertas e registro) | ✔ | — |
 
 ## Tecnologias
 
@@ -85,6 +86,8 @@ git clone https://github.com/Ruan-Santos1/Tijuco-Promocoes.git
 O site está publicado em **https://tijuco-promocoes.netlify.app** (Netlify). Para publicar uma nova versão: `npx netlify-cli deploy --dir web --no-build --prod --site tijuco-promocoes`.
 
 Abra a pasta do projeto no VS Code e inicie o `web/index.html` com a extensão **Live Server**. A pasta `web/` já está configurada como raiz do Live Server.
+
+O painel do administrador fica em `web/admin.html` (publicado em https://tijuco-promocoes.netlify.app/admin.html). Só contas cadastradas na tabela `admins` conseguem usá-lo; veja [database/README.md](database/README.md).
 
 ### Aplicativo
 
@@ -116,7 +119,9 @@ A conexão com o Supabase fica em `web/supabase.js` e `mobile/src/supabase.ts`. 
 - [ ] Testar cadastro, login, publicação e exclusão de conta nos dois aplicativos.
 - [ ] Configurar um SMTP próprio no Supabase para os e-mails de confirmação.
 - [ ] Preparar a versão de testes para Android.
-- [ ] Publicar o site em produção.
+- [x] Publicar o site em produção.
+- [x] Painel do administrador.
+- [ ] Métricas de visualizações e cliques no WhatsApp por oferta.
 
 ## Objetivo acadêmico e profissional
 

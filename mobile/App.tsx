@@ -17,7 +17,7 @@ import ReportModal from './src/ReportModal';
 import NewPasswordModal from './src/NewPasswordModal';
 import { CATS, CAT_ICONS, discount, IconName, parseRecovery, shareMessage, storeOf, todayIso } from './src/utils';
 
-const COLS = 'id,loja_id,titulo,descricao,preco,preco_original,imagem_url,categoria,validade,ativa,created_at,lojas(nome_loja,cidade,estado,bairro,endereco,telefone,horario,instagram)';
+const COLS = 'id,loja_id,titulo,descricao,preco,preco_original,imagem_url,categoria,validade,ativa,bloqueada,bloqueio_motivo,created_at,lojas(nome_loja,cidade,estado,bairro,endereco,telefone,horario,instagram)';
 const PAGE = 15;
 // Aba: [ícone, ícone da aba ativa, rótulo]
 const NAV: Record<Tab, [IconName, IconName, string]> = {
@@ -76,7 +76,7 @@ export default function App() {
   /* ---------- dados ---------- */
   const loadPromos = useCallback(async () => {
     setBusy(true);
-    const { data, error } = await supabase.from('promocoes').select(COLS).eq('ativa', true)
+    const { data, error } = await supabase.from('promocoes').select(COLS).eq('ativa', true).eq('bloqueada', false)
       .or(`validade.is.null,validade.gte.${todayIso()}`).order('created_at', { ascending: false });
     if (error) Alert.alert('Não foi possível carregar as ofertas', error.message); else setPromos((data || []) as unknown as Promo[]);
     setBusy(false);
@@ -132,7 +132,7 @@ export default function App() {
     (async () => {
       let found: Promo | undefined = promos.find((p) => p.id === linkedId);
       if (!found) {
-        const { data } = await supabase.from('promocoes').select(COLS).eq('id', linkedId).eq('ativa', true).maybeSingle();
+        const { data } = await supabase.from('promocoes').select(COLS).eq('id', linkedId).eq('ativa', true).eq('bloqueada', false).maybeSingle();
         found = (data as unknown as Promo | null) ?? undefined;
       }
       if (found) setSelected(found); else Alert.alert('Oferta indisponível', 'Essa promoção não existe mais ou já terminou.');

@@ -160,6 +160,15 @@ export default function StoreScreen({ userId, shop, mine, reload, onShare, onEdi
         ))}
       </View>
 
+      {!!shop.suspensa && (
+        <View style={s.notice}>
+          <Text style={[s.panelText, { marginHorizontal: 0, color: C.red, fontWeight: '700' }]}>Sua loja está suspensa pela moderação.</Text>
+          <Text style={[s.panelText, { marginHorizontal: 0, color: '#5A3A00' }]}>
+            {shop.suspensa_motivo ? `Motivo: ${shop.suspensa_motivo}. ` : ''}Suas ofertas não aparecem para os clientes e não é possível publicar novas. Fale com o Tijuco Promoções para regularizar.
+          </Text>
+        </View>
+      )}
+
       <View style={s.panel}>
         <Text style={s.panelTitle}>{editingId ? 'Editar oferta' : 'Nova oferta'}</Text>
         {!!editingId && (
@@ -218,6 +227,14 @@ export default function StoreScreen({ userId, shop, mine, reload, onShare, onEdi
         return (
           <View key={p.id}>
             <PromoCard p={{ ...p, lojas: shop }} />
+            {!!p.bloqueada && (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginLeft: 6, marginTop: -6, marginBottom: 10 }}>
+                <Icon name="ban-outline" size={13} color={C.red} />
+                <Text style={[s.badgeText, { flexShrink: 1, color: C.red }]}>
+                  Bloqueada pela moderação{p.bloqueio_motivo ? `: ${p.bloqueio_motivo}` : ''}. Não aparece para os clientes.
+                </Text>
+              </View>
+            )}
             <View style={[s.rowBtns, { marginTop: -6, marginBottom: 10 }]}>
               <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 5, marginLeft: 6 }}>
                 <Icon name={st === 'ativa' ? 'ellipse' : st === 'pausada' ? 'pause-outline' : 'hourglass-outline'} size={st === 'ativa' ? 9 : 13} color={st === 'ativa' ? C.success : C.warning} />

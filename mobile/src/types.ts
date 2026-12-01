@@ -13,6 +13,8 @@ export type Loja = {
   categoria_loja?: string | null;
   horario?: string | null;
   instagram?: string | null;
+  suspensa?: boolean;
+  suspensa_motivo?: string | null;
 };
 
 export type Promo = {
@@ -26,6 +28,8 @@ export type Promo = {
   categoria?: string | null;
   validade?: string | null;
   ativa: boolean;
+  bloqueada?: boolean;
+  bloqueio_motivo?: string | null;
   created_at?: string;
   lojas?: Loja | Loja[] | null;
 };

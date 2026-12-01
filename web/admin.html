@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#07172b">
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>Painel Admin — Tijuco Promoções</title>
+
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin.css">
+
+    <script src="vendor/supabase.js"></script>
+    <script src="supabase.js" defer></script>
+    <script src="admin.js" defer></script>
+</head>
+
+<body class="admin">
+
+    <!-- ÍCONES -->
+    <svg xmlns="http://www.w3.org/2000/svg" hidden>
+        <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></symbol>
+        <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></symbol>
+        <symbol id="i-store" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12.5V20h14v-7.5"/><path d="M10 20v-5h4v5"/></symbol>
+        <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></symbol>
+        <symbol id="i-list" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></symbol>
+        <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+        <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></symbol>
+        <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+        <symbol id="i-arrow-left" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+        <symbol id="i-refresh" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+        <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></symbol>
+        <symbol id="i-mail" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></symbol>
+        <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></symbol>
+        <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    </svg>
+
+
+    <!-- CABEÇALHO -->
+    <header class="topo">
+        <div class="topo-conteudo">
+
+            <a href="index.html" class="marca" aria-label="Voltar ao site Tijuco Promoções">
+                <img src="assets/logo-tijuco-160.webp" alt="" class="logo-principal" width="60" height="60">
+                <span class="marca-texto">
+                    <strong>Tijuco <span>Promoções</span></strong>
+                    <small>Painel do administrador</small>
+                </span>
+            </a>
+
+            <nav class="navegacao" id="menuAdmin" aria-label="Seções do painel" hidden>
+                <button type="button" class="nav-btn ativo" data-aba="painel">
+                    <svg class="icone" aria-hidden="true"><use href="#i-grid"></use></svg>
+                    Painel
+                </button>
+                <button type="button" class="nav-btn" data-aba="denuncias">
+                    <svg class="icone" aria-hidden="true"><use href="#i-flag"></use></svg>
+                    Denúncias
+                    <span class="contador" id="contadorDenuncias" hidden></span>
+                </button>
+                <button type="button" class="nav-btn" data-aba="lojas">
+                    <svg class="icone" aria-hidden="true"><use href="#i-store"></use></svg>
+                    Lojas
+                </button>
+                <button type="button" class="nav-btn" data-aba="ofertas">
+                    <svg class="icone" aria-hidden="true"><use href="#i-tag"></use></svg>
+                    Ofertas
+                </button>
+                <button type="button" class="nav-btn" data-aba="registro">
+                    <svg class="icone" aria-hidden="true"><use href="#i-list"></use></svg>
+                    Registro
+                </button>
+            </nav>
+
+        </div>
+    </header>
+
+
+    <main class="container">
+
+        <!-- CARREGANDO -->
+        <section id="tela-carregando" class="admin-centro">
+            <p class="texto-suave">Carregando…</p>
+        </section>
+
+
+        <!-- LOGIN -->
+        <section id="tela-login" class="admin-centro" hidden>
+            <form id="formLoginAdmin" class="painel formulario admin-login">
+                <span class="sobretitulo">Acesso restrito</span>
+                <h2>Entrar no painel</h2>
+                <p class="texto-suave">Use a conta cadastrada como administrador.</p>
+
+                <label for="emailAdmin">E-mail
+                    <input id="emailAdmin" type="email" autocomplete="username" required>
+                </label>
+
+                <label for="senhaAdmin">Senha
+                    <input id="senhaAdmin" type="password" autocomplete="current-password" required>
+                </label>
+
+                <button type="submit" class="botao botao-principal">
+                    <svg class="icone" aria-hidden="true"><use href="#i-lock"></use></svg>
+                    Entrar
+                </button>
+
+                <a href="index.html" class="botao botao-secundario">
+                    <svg class="icone" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+                    Voltar ao site
+                </a>
+            </form>
+        </section>
+
+
+        <!-- SEM PERMISSÃO -->
+        <section id="tela-negado" class="admin-centro" hidden>
+            <div class="painel admin-login">
+                <span class="sobretitulo">Acesso restrito</span>
+                <h2>Esta conta não é administradora</h2>
+                <p class="texto-suave">Você entrou como <strong id="emailNegado"></strong>, que não tem acesso ao painel.</p>
+                <button type="button" class="botao botao-secundario" data-acao="sair">
+                    <svg class="icone" aria-hidden="true"><use href="#i-logout"></use></svg>
+                    Sair e usar outra conta
+                </button>
+                <a href="index.html" class="botao botao-secundario">
+                    <svg class="icone" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+                    Voltar ao site
+                </a>
+            </div>
+        </section>
+
+
+        <!-- ÁREA DO ADMIN -->
+        <div id="area-admin" hidden>
+
+            <div class="painel-cabecalho">
+                <div>
+                    <span class="sobretitulo" id="tituloSobre">Visão geral</span>
+                    <h2 id="tituloAba">Painel</h2>
+                    <p id="descricaoAba">Números da plataforma em tempo real.</p>
+                </div>
+                <div class="painel-botoes">
+                    <button type="button" class="botao botao-secundario" data-acao="atualizar">
+                        <svg class="icone" aria-hidden="true"><use href="#i-refresh"></use></svg>
+                        Atualizar
+                    </button>
+                    <a href="index.html" class="botao botao-secundario">
+                        <svg class="icone" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+                        Ver o site
+                    </a>
+                    <button type="button" class="botao botao-secundario" data-acao="sair">
+                        <svg class="icone" aria-hidden="true"><use href="#i-logout"></use></svg>
+                        Sair
+                    </button>
+                </div>
+            </div>
+
+
+            <!-- PAINEL -->
+            <section id="aba-painel" class="aba">
+                <div class="numeros" id="numeros"></div>
+
+                <div class="admin-duas-colunas">
+                    <div class="painel">
+                        <h3 class="titulo-bloco">Ofertas por categoria</h3>
+                        <div id="categorias" class="barras"></div>
+                    </div>
+                    <div class="painel">
+                        <h3 class="titulo-bloco">Últimas ações</h3>
+                        <ul id="ultimasAcoes" class="lista-registro compacta"></ul>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- DENÚNCIAS -->
+            <section id="aba-denuncias" class="aba" hidden>
+                <div class="barra-filtros">
+                    <div class="segmentos" role="group" aria-label="Situação das denúncias">
+                        <button type="button" class="segmento ativo" data-filtro-denuncia="pendente">Pendentes</button>
+                        <button type="button" class="segmento" data-filtro-denuncia="resolvida">Resolvidas</button>
+                    </div>
+                </div>
+                <div id="listaDenuncias" class="lista-admin"></div>
+            </section>
+
+
+            <!-- LOJAS -->
+            <section id="aba-lojas" class="aba" hidden>
+                <div class="barra-filtros">
+                    <label class="campo-com-icone busca-admin" for="buscaLojas">
+                        <svg class="icone" aria-hidden="true"><use href="#i-search"></use></svg>
+                        <input id="buscaLojas" type="search" placeholder="Buscar por loja, e-mail, responsável ou telefone" autocomplete="off" aria-label="Buscar lojas">
+                    </label>
+                    <div class="segmentos" role="group" aria-label="Situação das lojas">
+                        <button type="button" class="segmento ativo" data-filtro-loja="todas">Todas</button>
+                        <button type="button" class="segmento" data-filtro-loja="ativas">Ativas</button>
+                        <button type="button" class="segmento" data-filtro-loja="suspensas">Suspensas</button>
+                    </div>
+                </div>
+                <div id="listaLojas" class="lista-admin"></div>
+            </section>
+
+
+            <!-- OFERTAS -->
+            <section id="aba-ofertas" class="aba" hidden>
+                <div class="barra-filtros">
+                    <label class="campo-com-icone busca-admin" for="buscaOfertas">
+                        <svg class="icone" aria-hidden="true"><use href="#i-search"></use></svg>
+                        <input id="buscaOfertas" type="search" placeholder="Buscar por título ou loja" autocomplete="off" aria-label="Buscar ofertas">
+                    </label>
+                    <select id="filtroLojaOferta" aria-label="Filtrar por loja">
+                        <option value="">Todas as lojas</option>
+                    </select>
+                    <select id="filtroSituacaoOferta" aria-label="Filtrar por situação">
+                        <option value="todas">Todas as situações</option>
+                        <option value="no-ar">No ar</option>
+                        <option value="pausadas">Pausadas</option>
+                        <option value="vencidas">Vencidas</option>
+                        <option value="bloqueadas">Bloqueadas</option>
+                        <option value="denunciadas">Com denúncias</option>
+                    </select>
+                </div>
+                <p class="texto-suave resumo-lista" id="resumoOfertas"></p>
+                <div id="listaOfertas" class="lista-admin"></div>
+            </section>
+
+
+            <!-- REGISTRO -->
+            <section id="aba-registro" class="aba" hidden>
+                <div class="painel">
+                    <ul id="listaRegistro" class="lista-registro"></ul>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+
+    <!-- JANELA PARA CONFIRMAR AÇÕES -->
+    <div id="modal" class="modal" hidden>
+        <form id="formModal" class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+            <button type="button" class="modal-fechar" data-acao="fechar-modal" aria-label="Fechar">
+                <svg class="icone" aria-hidden="true"><use href="#i-x"></use></svg>
+            </button>
+            <h2 id="modalTitulo"></h2>
+            <p id="modalTexto" class="texto-suave"></p>
+            <label for="modalMotivo" id="modalRotulo">Motivo
+                <textarea id="modalMotivo" maxlength="300" placeholder="Explique o motivo. Ele aparece para o lojista."></textarea>
+            </label>
+            <div class="modal-botoes">
+                <button type="button" class="botao botao-secundario" data-acao="fechar-modal">Cancelar</button>
+                <button type="submit" class="botao botao-principal" id="modalConfirmar">Confirmar</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
+
+</body>
+</html>
